@@ -100,6 +100,17 @@ export default function Home() {
     localStorage.setItem('dict_favorites', JSON.stringify(updated));
   };
 
+  // Pronounce word using Web Speech Synthesis API
+  const speakWord = (word: string) => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const hasMyanmar = /[\u1000-\u109f]/.test(word);
+      const utterance = new SpeechSynthesisUtterance(word);
+      utterance.lang = hasMyanmar ? 'my-MM' : 'en-US';
+      window.speechSynthesis.speak(utterance);
+    }
+  };
+
   return (
     <div className="flex-1 w-full max-w-6xl mx-auto px-4 py-8 relative">
       {/* Animated Glowing Ambient Circles */}
@@ -108,7 +119,7 @@ export default function Home() {
       {/* Header Panel */}
       <header className="flex flex-col md:flex-row items-center justify-between mb-10 gap-6 glass-panel rounded-3xl p-6 md:p-8 animate-fade-in">
         <div>
-          <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-purple-400 via-pink-500 to-blue-500 bg-clip-text text-transparent glow-text">
+          <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-400 via-sky-400 to-blue-500 bg-clip-text text-transparent glow-text">
             အင်္ဂလိပ် - မြန်မာ အဘိဓာန်
           </h1>
           <p className="text-sm md:text-base text-zinc-400 font-light mt-2">
@@ -141,7 +152,7 @@ export default function Home() {
               if (e.key === 'Enter') handleSearch(searchQuery);
             }}
             placeholder="Type an English or Myanmar word... (e.g. apple, ပန်းသီး, python)"
-            className="w-full glass-input pl-14 pr-32 py-4.5 rounded-2xl text-base text-white placeholder-zinc-500 focus:outline-none"
+            className="w-full glass-input pl-14 pr-14 py-4.5 rounded-2xl text-base text-white placeholder-zinc-500 focus:outline-none"
           />
 
           {/* Clear Button */}
@@ -154,29 +165,20 @@ export default function Home() {
                 setResults([]);
                 searchInputRef.current?.focus();
               }}
-              className="absolute right-28 text-zinc-500 hover:text-zinc-300 p-1.5"
+              className="absolute right-5 text-zinc-500 hover:text-zinc-300 p-1.5"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
           )}
-
-          {/* Search Action Button */}
-          <button
-            onClick={() => handleSearch(searchQuery)}
-            disabled={loading}
-            className="absolute right-3.5 px-6 py-2.5 rounded-xl bg-purple-600 text-xs font-bold text-white uppercase tracking-wider hover:bg-purple-500 transition duration-200 glow-btn"
-          >
-            Search
-          </button>
         </div>
 
         {/* Suggestion Dropdown */}
         {suggestions.length > 0 && (
           <div
             ref={suggestionRef}
-            className="absolute z-50 w-full left-0 mt-2 bg-[#0f0f15]/95 backdrop-blur-2xl rounded-2xl overflow-hidden border border-white/10 shadow-2xl divide-y divide-white/5 max-h-96 overflow-y-auto"
+            className="absolute z-50 w-full left-0 mt-2 bg-[#12131a] rounded-2xl overflow-hidden border border-[#1e202b] shadow-2xl divide-y divide-[#1e202b]/50 max-h-96 overflow-y-auto"
           >
             {suggestions.map((entry, idx) => (
               <div
@@ -185,11 +187,11 @@ export default function Home() {
                 className="flex items-center justify-between px-6 py-3.5 hover:bg-white/5 cursor-pointer group transition duration-150"
               >
                 <div className="flex items-center gap-3">
-                  <span className="text-white font-semibold group-hover:text-purple-400 transition">
+                  <span className="text-white font-semibold group-hover:text-indigo-400 transition">
                     {entry.word}
                   </span>
                   {entry.pos && entry.pos !== 'n/a' && (
-                    <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-purple-500/10 text-purple-400 border border-purple-500/20 uppercase">
+                    <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-sky-500/10 text-sky-400 border border-sky-500/20 uppercase">
                       {entry.pos}
                     </span>
                   )}
@@ -223,7 +225,7 @@ export default function Home() {
           {/* Loading Indicator */}
           {loading && (
             <div className="flex flex-col items-center justify-center py-20 glass-panel rounded-3xl">
-              <svg className="animate-spin h-10 w-10 text-purple-500 mb-4" fill="none" viewBox="0 0 24 24">
+              <svg className="animate-spin h-10 w-10 text-indigo-500 mb-4" fill="none" viewBox="0 0 24 24">
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
               </svg>
@@ -240,13 +242,24 @@ export default function Home() {
                     <div className="flex items-center gap-3">
                       <h2 className="text-2xl font-bold text-white tracking-tight">{entry.word}</h2>
                       {entry.pos && entry.pos !== 'n/a' && (
-                        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-purple-500/10 text-purple-400 border border-purple-500/20">
+                        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-sky-500/10 text-sky-400 border border-sky-500/20">
                           {entry.pos}
                         </span>
                       )}
                     </div>
 
-                    <div className="flex gap-2">
+                    <div className="flex gap-3">
+                      {/* Text-to-Speech Speak button */}
+                      <button
+                        onClick={() => speakWord(entry.word)}
+                        className="text-zinc-500 hover:text-indigo-400 transition duration-200"
+                        title="Pronounce word"
+                      >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                        </svg>
+                      </button>
+
                       {/* Favorite button */}
                       <button
                         onClick={() => toggleFavorite(entry.word)}
@@ -277,7 +290,7 @@ export default function Home() {
               </svg>
               <h3 className="text-lg font-bold text-white mb-2">No Definitions Found</h3>
               <p className="text-xs text-zinc-400 max-w-sm">
-                We could not find definitions for <strong className="text-purple-400">"{searchedWord}"</strong>. Try checking your spelling or search for another term.
+                We could not find definitions for <strong className="text-indigo-400">"{searchedWord}"</strong>. Try checking your spelling or search for another term.
               </p>
             </div>
           )}
@@ -291,8 +304,8 @@ export default function Home() {
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-3">
-                  <h4 className="text-sm font-semibold text-purple-400 flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-purple-400" />
+                  <h4 className="text-sm font-semibold text-indigo-400 flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-indigo-400" />
                     How to Query
                   </h4>
                   <p className="text-xs text-zinc-400 leading-relaxed">
@@ -301,8 +314,8 @@ export default function Home() {
                 </div>
 
                 <div className="space-y-3">
-                  <h4 className="text-sm font-semibold text-purple-400 flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-purple-400" />
+                  <h4 className="text-sm font-semibold text-indigo-400 flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-indigo-400" />
                     Features
                   </h4>
                   <p className="text-xs text-zinc-400 leading-relaxed">
@@ -311,14 +324,14 @@ export default function Home() {
                 </div>
               </div>
 
-              <div className="p-4 bg-purple-950/20 border border-purple-500/10 rounded-2xl flex items-start gap-4">
-                <div className="p-2 rounded-xl bg-purple-500/10 text-purple-400">
+              <div className="p-4 bg-indigo-950/20 border border-indigo-500/10 rounded-2xl flex items-start gap-4">
+                <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-400">
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-purple-300 uppercase tracking-wider mb-1">Interactive Bidirectional Searches</h4>
+                  <h4 className="text-xs font-bold text-indigo-300 uppercase tracking-wider mb-1">Interactive Bidirectional Searches</h4>
                   <p className="text-xs text-zinc-400 leading-relaxed">
                     Search over 110,000 translation items in both directions (English to Myanmar & Myanmar to English) with precise parts of speech. Results load in milliseconds.
                   </p>
@@ -397,7 +410,7 @@ export default function Home() {
                   >
                     <button
                       onClick={() => handleSearch(word)}
-                      className="text-xs text-zinc-300 hover:text-purple-400 hover:underline transition text-left"
+                      className="text-xs text-zinc-300 hover:text-sky-400 hover:underline transition text-left"
                     >
                       {word}
                     </button>

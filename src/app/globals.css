@@ -1,0 +1,128 @@
+@import "tailwindcss";
+
+:root {
+  --background: #08080a;
+  --foreground: #fafafa;
+  --primary: #a855f7;
+  --primary-glow: rgba(168, 85, 247, 0.15);
+  --secondary: #ec4899;
+  --accent: #3b82f6;
+  --card-bg: rgba(18, 18, 24, 0.6);
+  --border-color: rgba(255, 255, 255, 0.08);
+}
+
+@theme {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
+  --color-card-bg: var(--card-bg);
+  --color-border-color: var(--border-color);
+  
+  --font-sans: 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Glassmorphism utility classes */
+.glass-panel {
+  background: rgba(15, 15, 20, 0.7);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 10px 40px 0 rgba(0, 0, 0, 0.5);
+}
+
+.glass-input {
+  background: rgba(255, 255, 255, 0.02);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass-input:focus {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: var(--primary);
+  box-shadow: 0 0 24px rgba(168, 85, 247, 0.25);
+  outline: none;
+}
+
+/* Glow effects */
+.glow-text {
+  text-shadow: 0 0 16px rgba(168, 85, 247, 0.4);
+}
+
+.glow-btn {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 20px 0 rgba(168, 85, 247, 0.25);
+}
+
+.glow-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 28px 0 rgba(168, 85, 247, 0.45);
+}
+
+/* Animated gradient background */
+.animated-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  background: radial-gradient(circle at 10% 20%, rgba(168, 85, 247, 0.07) 0%, transparent 40%),
+              radial-gradient(circle at 90% 80%, rgba(59, 130, 246, 0.07) 0%, transparent 45%),
+              radial-gradient(circle at 50% 50%, rgba(236, 72, 153, 0.04) 0%, transparent 55%);
+  filter: blur(90px);
+}
+
+/* Scrollbar styles */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.01);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* Styled HTML definitions */
+.html-definition p {
+  margin-bottom: 0.75rem;
+}
+.html-definition p:last-child {
+  margin-bottom: 0;
+}
+.html-definition b {
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(to right, #f3e8ff, #fce7f3);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.html-definition i {
+  color: #93c5fd; /* Soft blue for POS/abbr */
+  font-style: italic;
+  font-size: 0.9em;
+  margin-right: 0.25rem;
+  margin-left: 0.25rem;
+}
+.html-definition sup {
+  font-size: 0.7em;
+  color: #c084fc; /* soft purple for word index superscript */
+  vertical-align: super;
+  margin-left: 0.1rem;
+}

@@ -1,0 +1,4 @@
+{
+  "type": "postgres",
+  "postgresConnectionString": "postgresql://neondb_owner:npg_IE39tfzLyTmd@ep-jolly-pond-aibj7s5o-pooler.c-4.us-east-1.aws.neon.tech/mm_eng_dic?sslmode=require&channel_binding=require"
+}

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import { sendGAEvent } from '@next/third-parties/google';
 
 interface DictionaryEntry {
   word: string;
@@ -75,7 +76,16 @@ export default function Home() {
     try {
       const res = await fetch(`/api/search?q=${encodeURIComponent(term)}`);
       const data = await res.json();
-      setResults(data.results || []);
+      const searchResults = data.results || [];
+      setResults(searchResults);
+
+      // Track search query in Google Analytics
+      sendGAEvent('event', 'search', { search_term: term });
+
+      // Track queries that returned no definitions
+      if (searchResults.length === 0) {
+        sendGAEvent('event', 'search_unfound', { search_term: term });
+      }
 
       // Add to search history
       const updatedHistory = [term, ...history.filter((w) => w !== term)].slice(0, 15);
@@ -95,6 +105,8 @@ export default function Home() {
       updated = favorites.filter((w) => w !== word);
     } else {
       updated = [word, ...favorites];
+      // Track bookmark additions in Google Analytics
+      sendGAEvent('event', 'bookmark_add', { word: word });
     }
     setFavorites(updated);
     localStorage.setItem('dict_favorites', JSON.stringify(updated));
@@ -108,6 +120,9 @@ export default function Home() {
       const utterance = new SpeechSynthesisUtterance(word);
       utterance.lang = hasMyanmar ? 'my-MM' : 'en-US';
       window.speechSynthesis.speak(utterance);
+
+      // Track pronunciation events in Google Analytics
+      sendGAEvent('event', 'pronounce_word', { word: word });
     }
   };
 

@@ -1,8 +1,5 @@
 import path from 'path';
 import fs from 'fs';
-import sqlite3 from 'better-sqlite3';
-import mysql from 'mysql2/promise';
-import { Client } from 'pg';
 
 export interface DBConfig {
   type: 'sqlite' | 'mysql' | 'postgres';
@@ -11,12 +8,48 @@ export interface DBConfig {
   mysqlUser?: string;
   mysqlPassword?: string;
   mysqlDatabase?: string;
+  mysqlConnectionString?: string;
   postgresConnectionString?: string;
 }
 
 const CONFIG_PATH = path.resolve(process.cwd(), 'db-config.json');
 
 export function getDBConfig(): DBConfig {
+  // Check if PostgreSQL environment variables are set
+  if (process.env.DATABASE_URL || process.env.POSTGRES_URL) {
+    return {
+      type: 'postgres',
+      postgresConnectionString: process.env.DATABASE_URL || process.env.POSTGRES_URL,
+    };
+  }
+
+  // Check if MySQL connection string environment variable is set
+  if (process.env.MYSQL_URL) {
+    return {
+      type: 'mysql',
+      mysqlConnectionString: process.env.MYSQL_URL,
+    };
+  }
+
+  // Check if general environment variables are set
+  if (process.env.DB_TYPE === 'postgres' && process.env.POSTGRES_CONNECTION_STRING) {
+    return {
+      type: 'postgres',
+      postgresConnectionString: process.env.POSTGRES_CONNECTION_STRING,
+    };
+  }
+
+  if (process.env.DB_TYPE === 'mysql') {
+    return {
+      type: 'mysql',
+      mysqlHost: process.env.MYSQL_HOST,
+      mysqlPort: process.env.MYSQL_PORT ? parseInt(process.env.MYSQL_PORT, 10) : 3306,
+      mysqlUser: process.env.MYSQL_USER,
+      mysqlPassword: process.env.MYSQL_PASSWORD,
+      mysqlDatabase: process.env.MYSQL_DATABASE,
+    };
+  }
+
   try {
     if (fs.existsSync(CONFIG_PATH)) {
       const data = fs.readFileSync(CONFIG_PATH, 'utf-8');
@@ -46,14 +79,17 @@ export interface DictionaryEntry {
 
 export async function testMySQLConnection(config: DBConfig): Promise<boolean> {
   try {
-    const connection = await mysql.createConnection({
-      host: config.mysqlHost || 'localhost',
-      port: config.mysqlPort || 3306,
-      user: config.mysqlUser || 'root',
-      password: config.mysqlPassword || '',
-      database: config.mysqlDatabase || 'english_myanmar_dict',
-      connectTimeout: 5000,
-    });
+    const mysql = await import('mysql2/promise');
+    const connection = config.mysqlConnectionString
+      ? await mysql.default.createConnection(config.mysqlConnectionString)
+      : await mysql.default.createConnection({
+          host: config.mysqlHost || 'localhost',
+          port: config.mysqlPort || 3306,
+          user: config.mysqlUser || 'root',
+          password: config.mysqlPassword || '',
+          database: config.mysqlDatabase || 'english_myanmar_dict',
+          connectTimeout: 5000,
+        });
     await connection.ping();
     await connection.end();
     return true;
@@ -66,6 +102,7 @@ export async function testMySQLConnection(config: DBConfig): Promise<boolean> {
 export async function testPostgresConnection(config: DBConfig): Promise<boolean> {
   try {
     if (!config.postgresConnectionString) return false;
+    const { Client } = await import('pg');
     const client = new Client({
       connectionString: config.postgresConnectionString,
       connectionTimeoutMillis: 5000,
@@ -92,13 +129,16 @@ export async function queryDictionary(search: string): Promise<DictionaryEntry[]
   const rawResults: DictionaryEntry[] = [];
 
   if (config.type === 'mysql') {
-    const connection = await mysql.createConnection({
-      host: config.mysqlHost || 'localhost',
-      port: config.mysqlPort || 3306,
-      user: config.mysqlUser || 'root',
-      password: config.mysqlPassword || '',
-      database: config.mysqlDatabase || 'english_myanmar_dict',
-    });
+    const mysql = await import('mysql2/promise');
+    const connection = config.mysqlConnectionString
+      ? await mysql.default.createConnection(config.mysqlConnectionString)
+      : await mysql.default.createConnection({
+          host: config.mysqlHost || 'localhost',
+          port: config.mysqlPort || 3306,
+          user: config.mysqlUser || 'root',
+          password: config.mysqlPassword || '',
+          database: config.mysqlDatabase || 'english_myanmar_dict',
+        });
 
     try {
       if (hasMyanmar) {
@@ -145,6 +185,7 @@ export async function queryDictionary(search: string): Promise<DictionaryEntry[]
     if (!config.postgresConnectionString) {
       throw new Error('PostgreSQL connection string is not configured.');
     }
+    const { Client } = await import('pg');
     const client = new Client({
       connectionString: config.postgresConnectionString,
     });
@@ -193,6 +234,7 @@ export async function queryDictionary(search: string): Promise<DictionaryEntry[]
     }
   } else {
     // SQLite connection
+    const sqlite3 = (await import('better-sqlite3')).default;
     const dbPath = path.resolve(process.cwd(), '../data/dictionary.db');
     const db = new sqlite3(dbPath);
 
